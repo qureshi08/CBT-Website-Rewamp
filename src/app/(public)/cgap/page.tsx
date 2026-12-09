@@ -84,6 +84,12 @@ const ELIGIBILITY = [
     },
 ];
 
+// Whether CGAP is currently taking applications. Set to `true` when the next
+// intake opens. The recruitment portal has its own switch (Portal Settings ->
+// Applications Intake); keep the two in step so this page never advertises an
+// application form that the portal will turn away.
+const APPLICATIONS_OPEN = false;
+
 export default async function CGAPPage() {
     const supabase = await createClient();
 
@@ -149,7 +155,8 @@ export default async function CGAPPage() {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 8,
-                            background: "var(--color-primary-muted)",
+                            background: APPLICATIONS_OPEN ? "var(--color-primary-muted)" : "var(--color-surface)",
+                            border: APPLICATIONS_OPEN ? "1px solid transparent" : "1px solid var(--color-border)",
                             borderRadius: 20,
                             padding: "5px 13px",
                             marginBottom: 18,
@@ -160,8 +167,8 @@ export default async function CGAPPage() {
                                 width: 7,
                                 height: 7,
                                 borderRadius: "50%",
-                                background: "var(--color-primary)",
-                                animation: "pulse 2s infinite",
+                                background: APPLICATIONS_OPEN ? "var(--color-primary)" : "var(--color-error)",
+                                animation: APPLICATIONS_OPEN ? "pulse 2s infinite" : "none",
                             }}
                         />
                         <span
@@ -169,10 +176,10 @@ export default async function CGAPPage() {
                                 fontFamily: "var(--font-body)",
                                 fontSize: "var(--text-xs)",
                                 fontWeight: 500,
-                                color: "var(--color-primary)",
+                                color: APPLICATIONS_OPEN ? "var(--color-primary)" : "var(--color-text-body)",
                             }}
                         >
-                            Batch {nextBatchNumber} &middot; applications open
+                            Batch {nextBatchNumber} &middot; applications {APPLICATIONS_OPEN ? "open" : "closed"}
                         </span>
                     </div>
 
@@ -216,9 +223,33 @@ export default async function CGAPPage() {
                         className="a-fadeUp-4"
                         style={{ display: "flex", gap: 16, marginTop: 28, flexWrap: "wrap", alignItems: "center" }}
                     >
-                        <a href={applicationUrl} target="_blank" rel="noreferrer" className="hero-btn-primary">
-                            Apply for CGAP <span>↗</span>
-                        </a>
+                        {APPLICATIONS_OPEN ? (
+                            <a href={applicationUrl} target="_blank" rel="noreferrer" className="hero-btn-primary">
+                                Apply for CGAP <span>↗</span>
+                            </a>
+                        ) : (
+                            <>
+                                <span
+                                    role="note"
+                                    aria-disabled="true"
+                                    className="hero-btn-primary"
+                                    style={{ opacity: 0.5, cursor: "not-allowed", pointerEvents: "none", filter: "grayscale(1)" }}
+                                >
+                                    Applications closed
+                                </span>
+                                <span
+                                    style={{
+                                        fontFamily: "var(--font-body)",
+                                        fontSize: "var(--text-sm)",
+                                        color: "var(--color-text-muted)",
+                                        maxWidth: 340,
+                                        lineHeight: 1.5,
+                                    }}
+                                >
+                                    We are not accepting new applications at this time. Please check back later for the next intake.
+                                </span>
+                            </>
+                        )}
                     </div>
 
                     <CgapHeroStats
@@ -447,27 +478,46 @@ export default async function CGAPPage() {
             <section className="cta-band">
                 <div className="v2-wrap cta-inner-grid">
                     <div>
-                        <h2 className="cta-heading">
-                            Ready for CGAP batch{" "}
-                            <em style={{ fontStyle: "italic", color: "var(--color-primary)" }}>
-                                {nextBatchNumber}?
-                            </em>
-                        </h2>
-                        <p className="cta-sub" style={{ fontFamily: "var(--font-body)" }}>
-                            Applications for the next cohort are open. Five months of structured learning, senior mentorship, and real stakes from month four.
-                        </p>
+                        {APPLICATIONS_OPEN ? (
+                            <>
+                                <h2 className="cta-heading">
+                                    Ready for CGAP batch{" "}
+                                    <em style={{ fontStyle: "italic", color: "var(--color-primary)" }}>
+                                        {nextBatchNumber}?
+                                    </em>
+                                </h2>
+                                <p className="cta-sub" style={{ fontFamily: "var(--font-body)" }}>
+                                    Applications for the next cohort are open. Five months of structured learning, senior mentorship, and real stakes from month four.
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <h2 className="cta-heading">
+                                    CGAP batch{" "}
+                                    <em style={{ fontStyle: "italic", color: "var(--color-primary)" }}>
+                                        {nextBatchNumber}
+                                    </em>{" "}
+                                    applications are closed.
+                                </h2>
+                                <p className="cta-sub" style={{ fontFamily: "var(--font-body)" }}>
+                                    We are not accepting new applications at this time. Please check back later for the next intake.
+                                </p>
+                            </>
+                        )}
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
-                        <a
-                            href={applicationUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn-cta-white"
-                            style={{ fontFamily: "var(--font-body)" }}
-                        >
-                            Apply for CGAP ↗
-                        </a>
-                    </div>
+                    {APPLICATIONS_OPEN && (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
+                            <a
+                                href={applicationUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn-cta-white"
+                                style={{ fontFamily: "var(--font-body)" }}
+                            >
+                                Apply for CGAP ↗
+                            </a>
+                        </div>
+                    )}
                 </div>
             </section>
         </main>
